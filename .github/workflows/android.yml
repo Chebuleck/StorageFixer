@@ -27,9 +27,6 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-
 jobs:
   android:
     runs-on: ubuntu-latest
