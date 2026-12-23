@@ -30,12 +30,12 @@ fun resolveVersionCode(): Int {
 
 android {
     namespace = "com.omersusin.storagefixer"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.omersusin.storagefixer"
         minSdk = 34
-        targetSdk = 35
+        targetSdk = 37
         versionCode = resolveVersionCode()
         versionName = resolveVersionName()
     }
@@ -64,18 +64,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
 
-    applicationVariants.all {
-        val variant = this
-        variant.outputs.all {
-            val output = this
-            if (output is com.android.build.gradle.api.ApkVariantOutput) {
-                val appName = "StorageFixer"
-                val verName = variant.versionName
-                output.outputFileName = "${appName}-v${verName}.apk"
-            }
-        }
-    }
+base {
+    archivesName.set("StorageFixer-v${resolveVersionName()}")
 }
 
 dependencies {
@@ -83,4 +75,5 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("com.github.topjohnwu.libsu:core:5.2.2")
     compileOnly("de.robv.android.xposed:api:82")
+    testImplementation("junit:junit:4.13.2")
 }

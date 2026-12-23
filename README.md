@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/omersusin/StorageFixer?logo=github&label=Latest%20release)](https://github.com/omersusin/StorageFixer/releases/latest)
 ![GitHub Downloads](https://img.shields.io/github/downloads/omersusin/StorageFixer/total.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/Android-14--16-3ddc84.svg)
+![Platform](https://img.shields.io/badge/Android-14--17-3ddc84.svg)
 ![Root](https://img.shields.io/badge/root-required-critical.svg)
 
 A root Android app (plus an optional Xposed module) that repairs the broken `Android/data` / `Android/obb` / `Android/media` directories and appops that Android 16 QPR1+ leaves behind on AOSP-based ROMs — automatically, on boot and on every new install.
@@ -102,6 +102,17 @@ The persistent notification steps through these states — `Waiting for storage�
 
 ---
 
+## Changes in this fork
+
+- Android 17 (API 37) build.
+- Folders get Android's own owner, group and mode (2770 / 2775) instead of `uid:uid` and 777. Folders damaged that way are repaired.
+- Healthy folders are left alone. No automatic force-stop, so notifications keep working.
+- No more `MANAGE_EXTERNAL_STORAGE` / runtime permission grants; app ops are set only for apps with targetSdk < 30.
+- No longer changes permissions of `Download` or other folders outside `Android/`.
+- **Fix All** works after the boot scan.
+
+The sections below describe the original app and may differ on these points.
+
 ## How It Works
 
 StorageFixer is a **hybrid solution** — a root Android app combined with an optional LSPosed/Xposed module.
@@ -143,7 +154,7 @@ App shares a file → Xposed hook intercepts FileProvider → Rewrites path → 
 
 ### Requirements
 
-- Android 14–16 (API 34–36)
+- Android 14–17 (API 34–37)
 - Root access (Magisk or KernelSU)
 - LSPosed (optional)
 

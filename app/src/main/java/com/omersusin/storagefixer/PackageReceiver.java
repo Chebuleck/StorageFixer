@@ -49,9 +49,7 @@ public class PackageReceiver extends BroadcastReceiver {
                             FixerLog.i("Skipping ignored download initiator: " + pkg);
                         }
                     } else {
-                        // Fallback to fixAll just in case we couldn't resolve the initiator
-                        FixerLog.w("Could not resolve initiator package, falling back to fixAll...");
-                        StorageFixer.fixAll(context);
+                        FixerLog.w("Could not resolve initiator package, nothing to fix");
                     }
                 } catch (Exception e) {
                     FixerLog.e("Download complete handling failed: " + e.getMessage());
@@ -82,20 +80,13 @@ public class PackageReceiver extends BroadcastReceiver {
                 FixerLog.i("Waiting 10s for vold...");
                 Thread.sleep(10000);
 
-                // Fix directories if needed
                 if (StorageFixer.needsFix(context, pkg)) {
-                    FixerLog.i("Fixing dirs for " + pkg);
-                    StorageFixer.fixPackage(context, pkg);
+                    StorageFixer.FixResult r = StorageFixer.fixPackage(context, pkg);
+                    if (r.repaired) StorageFixer.killBackground(pkg);
+                    StorageFixer.triggerMediaRescan();
+                } else {
+                    StorageFixer.fixAppops(context, pkg);
                 }
-
-                // Always fix appops for new installs
-                StorageFixer.fixAppops(pkg);
-
-                // Force stop so app picks up new permissions
-                StorageFixer.forceStopPackage(pkg);
-
-                // Rescan
-                StorageFixer.triggerMediaRescan();
 
                 FixerLog.i("Auto-fix complete for " + pkg);
 

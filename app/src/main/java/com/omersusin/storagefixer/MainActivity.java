@@ -142,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
             sb.append("  Boot (with 5s vold delay)\n");
             sb.append("  App install/update (with 5s delay)\n\n");
             sb.append("Uses app UID for ownership (not media_rw)\n");
-            sb.append("Force stops apps after fix\n\n");
+            sb.append("Repairs only broken folders\n\n");
             sb.append("Tap 'Fix All' for manual scan.\n");
             sb.append("Tap 'Diagnose' for detailed analysis.");
         } else {

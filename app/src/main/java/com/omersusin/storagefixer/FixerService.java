@@ -26,8 +26,11 @@ public class FixerService extends Service {
         startForeground(NOTIF_ID, buildNotif("Starting..."),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
 
+        boolean manual = intent != null && "MANUAL_SCAN".equals(intent.getAction());
+
+        // "running" means a scan is in progress, so Fix All works after the boot scan
         if (!running.compareAndSet(false, true)) {
-            FixerLog.w("Already running, skipping");
+            FixerLog.w("Scan already in progress, skipping");
             return START_NOT_STICKY;
         }
 
@@ -47,9 +50,10 @@ public class FixerService extends Service {
                     return;
                 }
 
-                // Wait extra 5s on boot for vold to finish
-                FixerLog.i("Waiting 5s for vold to settle after boot...");
-                Thread.sleep(5000);
+                if (!manual) {
+                    FixerLog.i("Waiting 5s for vold to settle after boot...");
+                    Thread.sleep(5000);
+                }
 
                 updateNotif("Scanning...");
                 List<StorageFixer.FixResult> results =
@@ -63,6 +67,7 @@ public class FixerService extends Service {
                 // Stay alive and watch for new installs/downloads
                 registerPackageReceiver();
                 updateNotif("Watching for installs (" + msg + ")");
+                running.set(false);
 
             } catch (Exception e) {
                 FixerLog.e("Service error: " + e.getMessage());
