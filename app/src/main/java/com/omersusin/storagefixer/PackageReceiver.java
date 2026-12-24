@@ -65,6 +65,17 @@ public class PackageReceiver extends BroadcastReceiver {
         String pkg = intent.getData().getSchemeSpecificPart();
         if (pkg == null) return;
         if (pkg.equals(context.getPackageName())) return;
+        if (Intent.ACTION_PACKAGE_ADDED.equals(action)
+                && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+            return;
+        }
+        try {
+            // Static shared libraries (e.g. trichromelibrary_123) have no app to fix
+            context.getPackageManager().getApplicationInfo(pkg,
+                    android.content.pm.PackageManager.ApplicationInfoFlags.of(0));
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return;
+        }
 
         if (IgnoredAppsManager.isIgnored(context, pkg)) {
             FixerLog.i("Skipping ignored app: " + pkg);

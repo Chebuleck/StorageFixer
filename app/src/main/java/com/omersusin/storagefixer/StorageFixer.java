@@ -141,7 +141,7 @@ public class StorageFixer {
         return fixPackage(ctx, pkg, false);
     }
 
-    public static FixResult fixPackage(
+    public static synchronized FixResult fixPackage(
         Context ctx,
         String pkg,
         boolean diagnose
